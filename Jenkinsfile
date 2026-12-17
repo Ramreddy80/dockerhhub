@@ -9,7 +9,8 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'ramreddy80/dockerhub-java-app'
-        IMAGE_TAG = 'latest'
+        IMAGE_TAG = '1.0'
+        DOCKER = 'C:\\Users\\ramre\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
     }
 
     stages {
@@ -28,7 +29,7 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                bat 'docker build -t %IMAGE_NAME%:%IMAGE_TAG% .'
+                bat '"%DOCKER%" build -t %IMAGE_NAME%:%IMAGE_TAG% .'
             }
         }
 
@@ -41,11 +42,13 @@ pipeline {
                 )]) {
                     bat '''
                         @echo off
-                        echo %DOCKER_TOKEN% | docker login -u %DOCKER_USER% --password-stdin
+                        echo %DOCKER_TOKEN% | "%DOCKER%" login -u %DOCKER_USER% --password-stdin
                         if errorlevel 1 exit /b 1
-                        docker push %IMAGE_NAME%:%IMAGE_TAG%
+
+                        "%DOCKER%" push %IMAGE_NAME%:%IMAGE_TAG%
                         if errorlevel 1 exit /b 1
-                        docker logout
+
+                        "%DOCKER%" logout
                     '''
                 }
             }
